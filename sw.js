@@ -1,0 +1,6 @@
+/* newest version first, saved copy when offline */
+const C='app-v1',F=["./", "app.bin", "fonts/a.woff2", "fonts/b400.woff2", "fonts/b500.woff2", "fonts/b600.woff2", "fonts/b700.woff2", "fonts/c600.woff2", "fonts/c700.woff2", "icon.png", "img/open.webp", "img/shut.webp", "img/t0.webp", "img/t1.webp", "img/t2.webp", "img/t4.webp", "index.html", "manifest.json"];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('app-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok&&!u.search){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./'))))});
